@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DevOps Portfolio — Terraform on AWS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black:   #0a0a0a;
+      --white:   #f4f1eb;
+      --yellow:  #f5e642;
+      --gray:    #1c1c1c;
+      --mid:     #3a3a3a;
+      --light:   #8a8a8a;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Syne', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 999;
+      opacity: .5;
+    }
+
+    /* ── HEADER ── */
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      padding: 1.5rem 3rem;
+      border-bottom: 1px solid var(--mid);
+      position: sticky;
+      top: 0;
+      background: var(--black);
+      z-index: 100;
+    }
+
+    .logo {
+      font-size: .75rem;
+      font-family: 'DM Mono', monospace;
+      color: var(--light);
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+    .logo span { color: var(--yellow); }
+
+    nav { display: flex; gap: 2rem; }
+    nav a {
+      font-size: .75rem;
+      font-family: 'DM Mono', monospace;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--light);
+      text-decoration: none;
+      transition: color .2s;
+    }
+    nav a:hover { color: var(--yellow); }
+
+    /* ── HERO ── */
+    .hero {
+      padding: 8rem 3rem 6rem;
+      border-bottom: 1px solid var(--mid);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-label {
+      font-family: 'DM Mono', monospace;
+      font-size: .7rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--yellow);
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+    }
+    .hero-label::before {
+      content: '';
+      display: block;
+      width: 2rem;
+      height: 1px;
+      background: var(--yellow);
+    }
+
+    h1 {
+      font-size: clamp(3.5rem, 10vw, 9rem);
+      font-weight: 800;
+      line-height: .92;
+      letter-spacing: -.03em;
+      max-width: 900px;
+    }
+
+    h1 em {
+      font-style: normal;
+      color: transparent;
+      -webkit-text-stroke: 1px var(--white);
+    }
+
+    .hero-sub {
+      margin-top: 3rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      max-width: 700px;
+    }
+
+    .hero-sub p {
+      font-size: 1rem;
+      color: var(--light);
+      line-height: 1.7;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      background: var(--yellow);
+      color: var(--black);
+      font-family: 'DM Mono', monospace;
+      font-size: .7rem;
+      font-weight: 500;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      padding: .5rem 1rem;
+      margin-top: 2rem;
+    }
+
+    /* LARGE BG NUMBER */
+    .hero-number {
+      position: absolute;
+      right: -2rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 28vw;
+      font-weight: 800;
+      color: transparent;
+      -webkit-text-stroke: 1px var(--gray);
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* ── STACK SECTION ── */
+    .stack {
+      padding: 6rem 3rem;
+      border-bottom: 1px solid var(--mid);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 4rem;
+    }
+
+    .section-title {
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -.02em;
+    }
+
+    .section-num {
+      font-family: 'DM Mono', monospace;
+      font-size: .7rem;
+      color: var(--light);
+      letter-spacing: .15em;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1px;
+      background: var(--mid);
+      border: 1px solid var(--mid);
+    }
+
+    .card {
+      background: var(--black);
+      padding: 2rem;
+      transition: background .2s;
+      cursor: default;
+    }
+    .card:hover { background: var(--gray); }
+
+    .card-icon {
+      font-family: 'DM Mono', monospace;
+      font-size: 1.8rem;
+      margin-bottom: 1rem;
+      display: block;
+    }
+
+    .card h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: .5rem;
+    }
+
+    .card p {
+      font-size: .85rem;
+      color: var(--light);
+      line-height: 1.6;
+    }
+
+    /* ── PIPELINE SECTION ── */
+    .pipeline {
+      padding: 6rem 3rem;
+      border-bottom: 1px solid var(--mid);
+    }
+
+    .flow {
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+      margin-top: 3rem;
+      overflow-x: auto;
+    }
+
+    .flow-step {
+      flex: 1;
+      min-width: 140px;
+      border: 1px solid var(--mid);
+      padding: 2rem 1.5rem;
+      position: relative;
+      transition: border-color .2s;
+    }
+    .flow-step:hover { border-color: var(--yellow); }
+    .flow-step:not(:last-child)::after {
+      content: '→';
+      position: absolute;
+      right: -1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--yellow);
+      font-size: 1.2rem;
+      z-index: 1;
+      background: var(--black);
+      padding: 0 .25rem;
+    }
+
+    .flow-num {
+      font-family: 'DM Mono', monospace;
+      font-size: .65rem;
+      color: var(--yellow);
+      letter-spacing: .15em;
+      margin-bottom: .75rem;
+    }
+
+    .flow-step h4 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: .4rem;
+    }
+
+    .flow-step p {
+      font-size: .78rem;
+      color: var(--light);
+      line-height: 1.5;
+    }
+
+    /* ── INFO STRIP ── */
+    .strip {
+      padding: 2rem 3rem;
+      background: var(--yellow);
+      color: var(--black);
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .strip-label {
+      font-family: 'DM Mono', monospace;
+      font-size: .7rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      opacity: .6;
+    }
+
+    .strip-val {
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: 'DM Mono', monospace;
+    }
+
+    .strip-divider {
+      width: 1px;
+      height: 2rem;
+      background: rgba(0,0,0,.2);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      border-top: 1px solid var(--mid);
+    }
+
+    footer p {
+      font-family: 'DM Mono', monospace;
+      font-size: .7rem;
+      color: var(--light);
+      letter-spacing: .1em;
+    }
+
+    footer .built {
+      font-family: 'DM Mono', monospace;
+      font-size: .7rem;
+      color: var(--light);
+    }
+    footer .built span { color: var(--yellow); }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-label  { animation: fadeUp .6s ease both; }
+    h1           { animation: fadeUp .6s .15s ease both; }
+    .hero-sub    { animation: fadeUp .6s .3s ease both; }
+    .hero-badge  { animation: fadeUp .6s .45s ease both; }
+
+    @media (max-width: 640px) {
+      header { padding: 1rem 1.5rem; }
+      .hero  { padding: 5rem 1.5rem 4rem; }
+      .stack, .pipeline { padding: 4rem 1.5rem; }
+      .strip { padding: 1.5rem; }
+      footer { padding: 2rem 1.5rem; }
+      .hero-sub { grid-template-columns: 1fr; }
+      nav { gap: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo"><span>▲</span> DevOps / CA10</div>
+    <nav>
+      <a href="#stack">Stack</a>
+      <a href="#pipeline">Pipeline</a>
+      <a href="#deploy">Deploy</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="hero-label">Class Activity 10 — Terraform on AWS</div>
+    <h1>Static<br/>Site on<br/><em>EC2</em></h1>
+    <div class="hero-sub">
+      <p>Provisioned with Terraform. Served by Nginx. Pulled from GitHub. Running on AWS EC2.</p>
+      <p>Infrastructure as Code — from a single <code style="font-family:'DM Mono',monospace;color:var(--yellow)">terraform apply</code> to a live website.</p>
+    </div>
+    <div class="hero-badge">
+      ● Live — Deployed via Terraform
+    </div>
+    <div class="hero-number" aria-hidden="true">10</div>
+  </section>
+
+  <section class="stack" id="stack">
+    <div class="section-header">
+      <h2 class="section-title">Tech Stack</h2>
+      <span class="section-num">01 / 03</span>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <span class="card-icon">⬡</span>
+        <h3>Terraform</h3>
+        <p>Infrastructure as Code. Provisions EC2, Security Group, and Key Pair in one declarative config.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">◈</span>
+        <h3>AWS EC2</h3>
+        <p>Ubuntu t3.micro instance. Bootstrapped via user_data script on first boot.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">◎</span>
+        <h3>Nginx</h3>
+        <p>High-performance web server. Installed automatically and configured to serve the site root.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">◻</span>
+        <h3>GitHub</h3>
+        <p>Source of truth for the website. Cloned directly onto the instance during provisioning.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pipeline" id="pipeline">
+    <div class="section-header">
+      <h2 class="section-title">Deployment Pipeline</h2>
+      <span class="section-num">02 / 03</span>
+    </div>
+    <div class="flow">
+      <div class="flow-step">
+        <div class="flow-num">01</div>
+        <h4>terraform apply</h4>
+        <p>Reads .tf files and provisions AWS resources</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">02</div>
+        <h4>EC2 Launch</h4>
+        <p>Ubuntu instance created with user_data bootstrap script</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">03</div>
+        <h4>Nginx Install</h4>
+        <p>apt-get installs Nginx on first boot via cloud-init</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">04</div>
+        <h4>Git Clone</h4>
+        <p>Website repo pulled from GitHub into /var/www/html</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">05</div>
+        <h4>Live</h4>
+        <p>Access via EC2 public IP — site is served instantly</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="strip" id="deploy">
+    <div>
+      <div class="strip-label">Server</div>
+      <div class="strip-val">Nginx on Ubuntu 22.04</div>
+    </div>
+    <div class="strip-divider"></div>
+    <div>
+      <div class="strip-label">Instance Type</div>
+      <div class="strip-val">t3.micro</div>
+    </div>
+    <div class="strip-divider"></div>
+    <div>
+      <div class="strip-label">Region</div>
+      <div class="strip-val">us-east-1</div>
+    </div>
+    <div class="strip-divider"></div>
+    <div>
+      <div class="strip-label">IaC Tool</div>
+      <div class="strip-val">Terraform v1.x</div>
+    </div>
+    <div class="strip-divider"></div>
+    <div>
+      <div class="strip-label">Source</div>
+      <div class="strip-val">GitHub</div>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2025 — Class Activity 10</p>
+    <p class="built">Built with <span>Terraform</span> · Hosted on <span>AWS EC2</span> · Source on <span>GitHub</span></p>
+  </footer>
+
+</body>
+</html>
